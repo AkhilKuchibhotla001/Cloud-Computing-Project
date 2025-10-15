@@ -1,0 +1,5 @@
+pandas
+numpy
+scikit-learn
+tf-nightly   # use nightly to support Python 3.13; replace with stable tensorflow if available
+joblib

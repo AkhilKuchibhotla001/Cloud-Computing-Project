@@ -1,0 +1,53 @@
+pipeline {
+    agent any
+
+    environment {
+        PROJECT_ID = 'cloud-computing-project-id'
+        REGION = 'us-central1'
+        CLUSTER_NAME = 'green-scheduler-cluster'
+        DOCKER_REGISTRY = 'gcr.io/cloud-computing-project-id'
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                checkout scm
+            }
+        }
+
+        stage('Build & Push Docker Images') {
+            steps {
+                script {
+                    dir('Phase_3/energy_api') {
+                        sh "docker build -t ${DOCKER_REGISTRY}/energy-api:latest ."
+                        sh "docker push ${DOCKER_REGISTRY}/energy-api:latest"
+                    }
+                    dir('Phase_3/predictor') {
+                        sh "docker build -t ${DOCKER_REGISTRY}/predictor-api:latest ."
+                        sh "docker push ${DOCKER_REGISTRY}/predictor-api:latest"
+                    }
+                    dir('Phase_3/scheduler') {
+                        sh "docker build -t ${DOCKER_REGISTRY}/green-scheduler:latest ."
+                        sh "docker push ${DOCKER_REGISTRY}/green-scheduler:latest"
+                    }
+                }
+            }
+        }
+
+        stage('Deploy to GKE') {
+            steps {
+                script {
+                    sh "gcloud container clusters get-credentials ${CLUSTER_NAME} --region ${REGION} --project ${PROJECT_ID}"
+                    dir('Phase_3/k8s') {
+                        sh "kubectl apply -f rbac.yaml"
+                        sh "kubectl apply -f energy-api-deploy.yaml"
+                        sh "kubectl apply -f predictor-deploy.yaml"
+                        sh "kubectl apply -f green-scheduler-deployment.yaml"
+                        sh "kubectl apply -f dashboard-deploy.yaml"
+                        sh "kubectl apply -f monitoring/"
+                    }
+                }
+            }
+        }
+    }
+}

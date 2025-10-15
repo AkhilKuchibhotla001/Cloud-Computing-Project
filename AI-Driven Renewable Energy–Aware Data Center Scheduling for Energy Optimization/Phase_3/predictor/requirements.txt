@@ -1,0 +1,5 @@
+Flask==2.2.5
+numpy
+joblib
+tensorflow
+protobuf==3.20.3

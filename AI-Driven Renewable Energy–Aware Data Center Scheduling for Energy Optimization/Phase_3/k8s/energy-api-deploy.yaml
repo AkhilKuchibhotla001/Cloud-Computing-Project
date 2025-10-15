@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: energy-api
+  labels:
+    app: energy-api
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: energy-api
+  template:
+    metadata:
+      labels:
+        app: energy-api
+    spec:
+      containers:
+        - name: energy-api
+          image: energy-api:latest
+          imagePullPolicy: Never   # 👈 prevents pulling from Docker Hub; uses local Minikube image
+          ports:
+            - containerPort: 5000
+          env:
+            - name: NODE_ENV
+              value: "production"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: energy-api-service
+spec:
+  selector:
+    app: energy-api
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 5000
+  type: ClusterIP

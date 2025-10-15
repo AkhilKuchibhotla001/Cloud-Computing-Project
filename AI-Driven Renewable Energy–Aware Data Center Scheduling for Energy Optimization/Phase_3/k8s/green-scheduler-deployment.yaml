@@ -1,0 +1,38 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: green-scheduler
+  labels:
+    app: green-scheduler
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: green-scheduler
+  template:
+    metadata:
+      labels:
+        app: green-scheduler
+    spec:
+      serviceAccountName: green-scheduler
+      containers:
+        - name: green-scheduler
+          image: green-scheduler:latest   # ✅ matches your local image
+          imagePullPolicy: Never          # ✅ prevents Kubernetes from pulling from Docker Hub
+          command: ["python"]
+          args: ["/app/green_scheduler.py"]
+          env:
+            - name: ENERGY_API
+              value: "http://energy-api-service:80"
+            - name: PREDICTOR_API
+              value: "http://predictor-service:80"
+            - name: SOLAR_MAX
+              value: "1000.0"
+            - name: W_SOLAR
+              value: "0.6"
+            - name: W_BATTERY
+              value: "0.3"
+            - name: W_URGENCY
+              value: "0.1"
+            - name: W_PRED
+              value: "0.2"
